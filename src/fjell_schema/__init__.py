@@ -3,7 +3,6 @@
 import json
 import re
 from collections.abc import Sequence
-from copy import deepcopy
 from datetime import datetime
 from typing import Any, TypeAlias, cast
 
@@ -52,6 +51,15 @@ def _names(xs: Any) -> bool:
 
 def _int(x: Any) -> bool:
     return (type(x) is int or (type(x) is float and x.is_integer())) and abs(x) <= _MAX
+
+
+def _canonical(value: Any) -> Any:
+    """Copy validated JSON, representing every portable integer with int."""
+    if isinstance(value, dict):
+        return {k: _canonical(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_canonical(v) for v in value]
+    return int(value) if type(value) is float else value
 
 
 def _text(x: Any) -> bool:
@@ -132,7 +140,7 @@ def domain(raw: Any) -> Record:
                 "DOMAIN",
                 k + ".parents",
             )
-    return cast(Record, deepcopy(raw))
+    return cast(Record, _canonical(raw))
 
 
 def identity(v: Any) -> str:
@@ -160,8 +168,8 @@ def parent(k: Record) -> Record | None:
     first, *rest = k["loc"]
     result = {"kt": first["kt"], "pk": first["lk"]}
     if rest:
-        result["loc"] = deepcopy(rest)
-    return result
+        result["loc"] = rest
+    return cast(Record, _canonical(result))
 
 
 def key(d: Record, v: Any) -> Record:
@@ -182,7 +190,7 @@ def key(d: Record, v: Any) -> Record:
             "KEY",
             kt + ".loc",
         )
-    return cast(Record, deepcopy(v))
+    return cast(Record, _canonical(v))
 
 
 def _field(f: Record, v: Any) -> bool:
@@ -222,7 +230,7 @@ def item(d: Record, raw: Any) -> Record:
                 "ITEM",
                 "refs." + name,
             )
-    return cast(Record, deepcopy(raw))
+    return cast(Record, _canonical(raw))
 
 
 def snapshot(d: Record, raw: Any) -> list[Record]:
@@ -258,7 +266,9 @@ def patch(d: Record, raw: Any, changes: Any, writable: Sequence[str]) -> Record:
     _require(
         isinstance(changes, dict)
         and changes
-        and not isinstance(writable, str)
+        and isinstance(writable, Sequence)
+        and not isinstance(writable, (str, bytes))
+        and all(_name(k) for k in writable)
         and all(k in spec["fields"] and k in writable for k in changes),
         "PATCH",
         "fields",

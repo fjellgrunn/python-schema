@@ -85,3 +85,26 @@ def test_utc_clock_never_normalizes_out_of_profile_times(time):
     row["events"]["updated"]["at"] = f"2026-11-02T{time}.000Z"
     with pytest.raises(Invalid):
         item(d, row)
+
+
+def test_integral_numbers_are_returned_in_integer_form():
+    spec = load("ledger")
+    spec["version"] = 1.0
+    d = domain(spec)
+    row = load("ledger-items")[2]
+    row["key"]["pk"] = -0.0
+    row["amountMinor"] = -1250.0
+    assert type(d["version"]) is int
+    assert type(key(d, row["key"])["pk"]) is int
+    assert type(item(d, row)["amountMinor"]) is int
+    assert (
+        type(parent({"kt": "child", "pk": "u", "loc": [{"kt": "root", "lk": -0.0}]})["pk"])
+        is int
+    )
+    assert type(row["key"]["pk"]) is float
+
+
+@pytest.mark.parametrize("names", [None, "categoryX", ["category", None]])
+def test_require_writable_names(names):
+    with pytest.raises(Invalid, match="PATCH"):
+        patch(domain(load("ledger")), load("ledger-items")[2], {"category": "travel"}, names)
