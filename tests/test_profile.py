@@ -76,3 +76,12 @@ def test_tombstones():
         item(domain(d), first | {"label": label})
     with pytest.raises(Invalid):
         item(d, first)
+
+
+@pytest.mark.parametrize("time", ["24:00:00", "23:60:00", "23:59:60", "29:30:00"])
+def test_utc_clock_never_normalizes_out_of_profile_times(time):
+    d = domain(load("ledger"))
+    row = load("ledger-items")[2]
+    row["events"]["updated"]["at"] = f"2026-11-02T{time}.000Z"
+    with pytest.raises(Invalid):
+        item(d, row)
