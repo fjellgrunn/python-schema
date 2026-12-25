@@ -1,4 +1,10 @@
+[![Fjell Schema · Python. Describe a portable Item.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/python-schema.jpg)](https://getfjell.com/schema.html?language=python)
+
+[Field guide](https://getfjell.com/schema.html?language=python) · [Diagram](https://getfjell.com/diagrams.html?language=python#flow-schema) · [Connections](https://getfjell.com/architecture.html?language=python#part-schema) · [Playbook](https://github.com/fjellgrunn/python-schema/blob/753e07854c97d16976d61db24fa3259d154c6f74/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell Schema · Python
+
+> Describe what a complete record must contain. Try a missing required field and a reference to an independent record.
 
 Define an Item once. Validate its exact wire shape, local identifier type,
 owner chain, independent references and permitted views. The same domain and
