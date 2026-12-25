@@ -26,12 +26,14 @@ allow-direct-references = true
 packages = ["src/fjell_schema"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"FJELL_AGENT.json" = "fjell_schema/guides/FJELL_AGENT.json"
+"agent" = "fjell_schema/guides/agent"
 "AGENTS.md" = "fjell_schema/guides/AGENTS.md"
 "docs" = "fjell_schema/guides/docs"
 "fixtures" = "fjell_schema/guides/fixtures"
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "docs", "fixtures", "tests", "examples", "README.md", "AGENTS.md", "LICENSE"]
+include = ["FJELL_AGENT.json", "agent", "src", "docs", "fixtures", "tests", "examples", "README.md", "AGENTS.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
